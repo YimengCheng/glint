@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100f12">
+<title>Glint · 闪粉相机</title>
+<link rel="icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="alternate" hreflang="zh-CN" href="./zh.html">
+<meta name="description" content="吹一口气，让闪粉飘进照片。暂停、调焦，做一张随着角度流光的闪卡。">
+</head>
+<body>
+<main>
+  <img id="ambient" alt="">
+  <div id="stage">
+    <img id="photo" draggable="false" alt="掌心直闪样片" src="flash.jpg">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <button id="welcome" hidden aria-label="轻触任意位置，收回闪粉" aria-describedby="creator"><span><svg viewBox="0 0 24 24"><circle cx="10" cy="7" r="5"/><path d="M10 15V7a1.5 1.5 0 0 1 3 0v5l5 1c2 .5 2 2 1.5 4l-1 4H10l-4-5a1.5 1.5 0 0 1 2-2z"/></svg>轻触任意位置，收回闪粉</span></button>
+  <div id="drop" hidden>松开以选用照片或视频</div>
+  <div id="notice" role="status"></div>
+  <input id="file" type="file" accept="image/*,video/*" hidden>
+  <div id="chrome">
+    <header>
+      <button id="mic" aria-pressed="false" title="开启麦克风，轻吹一口气">
+        <svg viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/><path class="slash" d="M3 3l18 18"/></svg>
+        <span id="micLabel">开麦吹气</span>
+      </button>
+      <h1>Glint<sup>✦</sup></h1>
+      <div class="headerTools">
+      <a id="switchLang" href="./" hreflang="en" aria-label="Switch to English">EN</a>
+      <button id="sound" aria-label="关闭音效" title="关闭音效" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.8 8.5a5 5 0 0 1 0 7m3-10a9.4 9.4 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+      <button id="reset" aria-label="重置" title="重置"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 6"/></svg>重置</button>
+      </div>
+      <p id="creator"><i>Designed by</i> @辛苦了P图大师</p>
+    </header>
+    <footer>
+      <div class="help"><div id="status" role="status"></div><button id="gravity" aria-pressed="false" hidden><span>开启感应</span></button></div>
+      <div id="track" role="group" aria-label="闪粉时间轴" hidden>
+        <button id="transport" aria-label="暂停"><svg viewBox="0 0 20 20"><path id="transportIcon" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
+        <div class="rail"><input type="range" id="seek" min="0" max="180" step="1" value="0" aria-label="选择闪粉画面"></div>
+        <output id="playhead" for="seek">0.00s</output>
+        <button id="editFrame" class="accent">对焦</button>
+        <button id="retake">再吹</button>
+      </div>
+      <div class="materials">
+        <div id="strip" role="group" aria-label="选择闪粉"></div>
+        <button id="tune" aria-expanded="false" aria-controls="mixer" title="调整闪粉颗粒与对焦">
+          <svg viewBox="0 0 24 24"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+          <span id="finishName"></span>
+        </button>
+        <section id="mixer" aria-label="闪粉调节" hidden>
+          <div class="tuneHead">
+            <div class="tuneTabs" role="group" aria-label="调节项目">
+              <button id="grainsTab" aria-controls="grainsPane" aria-pressed="true">颗粒</button>
+              <button id="lensTab" aria-controls="lensPane" aria-pressed="false">对焦</button>
+            </div>
+            <button id="restoreMix">恢复默认</button><button id="done">完成</button>
+          </div>
+          <div id="grainsPane">
+          <div class="scales" role="group" aria-label="闪粉颗粒">
+            <button data-ratio="0">细闪</button><button data-ratio="35">粗细混合</button><button data-ratio="100">粗闪</button>
+          </div>
+          <label class="mixLine">粗闪占比<input id="ratio" type="range" min="0" max="100" step="1" value="35"><output for="ratio" id="ratioValue"></output></label>
+          <label class="mixLine">颗粒大小<input id="grain" type="range" min="50" max="200" step="5" value="100"><output for="grain" id="grainValue"></output></label>
+          </div>
+          <div id="lensPane" hidden>
+            <label class="mixLine"><span>对焦距离</span><input aria-label="对焦距离" id="focusDistance" type="range" min="0" max="100" value="84"><output for="focusDistance" id="distanceOut"></output></label>
+            <label class="mixLine"><span>景深</span><input aria-label="景深" id="depthOfField" type="range" min="0" max="100" value="32"><output for="depthOfField" id="depthOut"></output></label>
+            <label class="mixLine"><span>虹彩</span><input aria-label="虹彩" id="iridescence" type="range" min="0" max="100" value="83"><output for="iridescence" id="prismOut"></output></label>
+          </div>
+        </section>
+      </div>
+      <nav class="modes" aria-label="玩法与回放">
+        <button id="replay">重播</button>
+        <button data-mode="edge" aria-pressed="false">底边</button>
+        <button data-mode="place" aria-pressed="true">指尖</button>
+        <button data-mode="tilt" aria-pressed="false">重力</button>
+        <button id="speed" aria-label="慢放一次吹气效果">慢放</button>
+      </nav>
+      <div class="actions">
+        <button class="side" id="pick"><img id="thumb" alt="">照片 / 视频</button>
+        <button id="shutter" aria-label="拍下这一刻" aria-describedby="shutterHint" title="点按拍照，长按录像（C 拍照）"><svg viewBox="0 0 100 100"><circle id="progress" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg></button>
+        <button class="side" id="hold" aria-label="按住吹气">
+          <svg viewBox="0 0 24 24"><path d="M3 8.7h9.1a3.15 3.15 0 1 0-3.2-3.2M2 12.1h17a2.7 2.7 0 1 0-2.7-2.7M5 15.6h9a3.1 3.1 0 1 1-3.1 3.1"/></svg>
+          <span>按住吹气</span>
+        </button>
+      </div>
+      <div class="lower"><p id="shutterHint">轻触拍照 · 长按录制 5 秒视频</p><button id="getStyle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4v4m-7 0h2m5-8v1"/></svg>同款码</button></div>
+    </footer>
+  </div>
+  <div id="proof" role="dialog" aria-modal="true" aria-label="照片预览" hidden>
+    <button id="clearShot">↺ 重置</button>
+    <img id="still" alt="刚刚拍下的闪粉照片">
+    <video id="movie" muted playsinline loop controls hidden aria-label="刚刚录制的闪粉视频"></video>
+    <button id="makeFoil" disabled aria-label="制作 3D 闪卡"><span id="foilSample" aria-hidden="true"></span><b>制作 3D 闪卡</b><small>5 款闪膜 · 动态分享</small><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <div class="proofActions"><button id="back">继续拍</button><a id="save" download="Glint.png">保存照片</a><button id="send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg>分享</button></div>
+    <p id="followNote">喜欢这台小相机？来小红书关注<span>@辛苦了P图大师</span></p>
+  </div>
+  <section id="foilStudio" role="dialog" aria-modal="true" aria-labelledby="foilTitle" hidden>
+    <div class="foilBar">
+      <button id="foilClose"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>返回成片</button>
+      <h2 id="foilTitle">镭射闪卡</h2>
+      <button id="foilSensor" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" transform="rotate(16 12 12)"/><path d="m9 18 3 .8M2 6q-2 4 0 7m20-2q2 4 0 7"/></svg>倾斜感应</button>
+    </div>
+    <div id="foilDesk">
+      <button id="foilFace" aria-label="闪卡正面，点击翻到背面" aria-describedby="foilHint"><canvas width="1080" height="1440"></canvas></button>
+    </div>
+    <p id="foilHint" role="status"></p>
+    <div id="faces" role="group" aria-label="选择卡面"></div>
+    <div id="coats" role="group" aria-label="选择闪膜"></div>
+    <div class="foilActions">
+      <button id="foilFlip"><svg viewBox="0 0 24 24"><path d="M4 9c1-6 16-6 16 0v2m-3-3 3 3 3-3M20 15c-1 6-16 6-16 0v-2m3 3-3-3-3 3"/></svg><span>看背面</span></button>
+      <button id="foilSave">保存正面</button>
+      <button id="foilSend"><svg viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg>动态分享</button>
+    </div>
+  </section>
+  <section id="exchange" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+    <div class="sheet">
+      <div class="sheetTop"><h2 id="shareTitle">分享闪粉</h2><button id="exitSheet" aria-label="关闭">×</button></div>
+      <div id="sendPane">
+        <div class="shareTabs" role="group" aria-label="分享内容">
+          <button id="shareClean" aria-pressed="false">原片</button>
+          <button id="shareStyled" aria-pressed="true">闪卡正面</button>
+          <button id="shareMotion" aria-pressed="false">动态闪卡</button>
+          <button id="shareReverse" aria-pressed="false">背面同款码</button>
+        </div>
+        <div id="cardBox"><img id="cardView" alt="同款卡预览" hidden><video id="foilClip" aria-label="动态闪卡预览" aria-description="点按暂停或播放" role="button" tabindex="0" playsinline muted loop hidden></video><p id="cleanNote" hidden></p></div>
+        <div class="codeLine"><input readonly id="styleCode" aria-label="我的同款码"><button id="copyStyle">复制码</button></div>
+        <p class="explain" id="cardInfo">朋友打开 Glint，点「同款码」识别卡片或输入短码。</p>
+        <div class="sendActions">
+          <button id="postRed">发小红书</button>
+          <button id="shareFriend">微信 / 分享</button>
+          <button id="saveShared">保存卡片</button>
+        </div>
+      </div>
+      <div id="getPane" hidden>
+        <p class="explain">输入正面的同款码，或识别背面的二维码。</p>
+        <div class="codeLine"><input id="styleEntry" aria-label="输入同款码" placeholder="G1-XXXX-XXXX" maxlength="512" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="applyStyle" class="primary">套用</button></div>
+        <p id="styleInfo"></p>
+        <div class="getActions">
+          <button id="readCard"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>相册识别同款卡</button>
+          <button id="scanCard"><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M3 12h18"/></svg>拍照识码</button>
+        </div>
+        <input id="styleImage" hidden type="file" accept="image/*">
+        <input id="styleCamera" hidden type="file" accept="image/*" capture="environment">
+        <p class="explain">套用后可以换照片、调整闪粉，拍好再分享。</p>
+      </div>
+      <p id="shareMessage" role="status"></p>
+    </div>
+  </section>
+</main>
+<script defer src="./qr.js"></script>
+<script defer src="./app.js"></script>
+</body>
+</html>
