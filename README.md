@@ -28,3 +28,11 @@ The web edition of this Xiaohongshu project processes your media locally. Mic an
 Run `python3 -m http.server 8765 --bind 127.0.0.1` from this directory and open [English](http://127.0.0.1:8765/) or [简体中文](http://127.0.0.1:8765/zh.html). No build or API key is needed.
 
 Created by [Yimeng Cheng](https://github.com/YimengCheng) with AI-assisted prototyping. The bundled QR libraries, qrcode-generator and jsQR, retain their license notices in [qr.js](./qr.js).
+
+## Copyright and permissions
+
+© 2026 Yimeng Cheng (辛苦了P图大师). All rights reserved in the original code, artwork, interface graphics, text and other material in this project to the extent owned by the author.
+
+You’re welcome to try Glint, share the demo link and share the photos and cards you create with it using media you have the right to use. Publishing this repository does not grant an open-source licence. Please obtain the author's written permission before copying, adapting, redistributing or commercially reusing protected project material, unless permitted by law, GitHub’s terms or a separate licence.
+
+Third-party materials remain subject to their own terms. [qr.js](./qr.js) includes qrcode-generator under the MIT License and jsQR under the Apache License 2.0. Their notices and licence texts are preserved in that file.
